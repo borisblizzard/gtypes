@@ -350,7 +350,7 @@ namespace gtypes
 		inline void setPerspective(float fov, float aspect, float nearZ, float farZ)
 		{
 			memset(this->data, 0, sizeof(this->data));
-			float iy = 1.0f / ((float)tan(DEG_TO_RAD(fov * 0.5f)));
+			float iy = 1.0f / ((float)tan((double)DEG_TO_RAD(fov * 0.5f)));
 			float zDiff = farZ - nearZ;
 			this->data[0] = iy * aspect;
 			this->data[5] = iy;

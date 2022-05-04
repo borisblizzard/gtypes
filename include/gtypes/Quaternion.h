@@ -323,8 +323,8 @@ namespace gtypes
 			float w2 = factor;
 			if (sinTheta > G_E_TOLERANCE)
 			{
-				w1 = (float)(sin(1.0f - factor) * theta) / sinTheta;
-				w2 = (float)(sin(factor) * theta) / sinTheta;
+				w1 = (float)(sin(1.0 - factor) * theta) / sinTheta;
+				w2 = (float)(sin((double)factor) * theta) / sinTheta;
 			}
 			return Quaternion(a * w1 + b * w2);
 		}
