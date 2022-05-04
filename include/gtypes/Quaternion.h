@@ -91,7 +91,7 @@ namespace gtypes
 		/// @return Calculates the length of the Quaternion.
 		inline float length() const
 		{
-			return (float)sqrt(this->x * this->x + this->y * this->y + this->z * this->z + this->w * this->w);
+			return (float)sqrtf(this->x * this->x + this->y * this->y + this->z * this->z + this->w * this->w);
 		}
 		/// @return Calculates the squared length of the Quaternion.
 		/// @note Use this if you don't need the actual length as it's faster than length().

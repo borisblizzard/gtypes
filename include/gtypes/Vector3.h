@@ -96,7 +96,7 @@ namespace gtypes
 		/// @return Calculates the length of the Vector3.
 		inline float length() const
 		{
-			return (float)sqrt(this->x * this->x + this->y * this->y + this->z * this->z);
+			return (float)sqrtf(this->x * this->x + this->y * this->y + this->z * this->z);
 		}
 		/// @return Calculates the squared length of the Vector3.
 		/// @note Use this if you don't need the actual length as it's faster than length().

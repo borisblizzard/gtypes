@@ -70,7 +70,7 @@ namespace gtypes
 		/// @return Calculates the length of the Vector2.
 		inline float length() const
 		{
-			return (float)sqrt(this->x * this->x + this->y * this->y);
+			return (float)sqrtf(this->x * this->x + this->y * this->y);
 		}
 		/// @return Calculates the squared length of the Vector2.
 		/// @note Use this if you don't need the actual length as it's faster than length().
