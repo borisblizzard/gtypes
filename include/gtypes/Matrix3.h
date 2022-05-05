@@ -185,9 +185,9 @@ namespace gtypes
 		inline void setRotation(float angle)
 		{
 			memset(this->data, 0, sizeof(this->data));
-			double rad = DEG_TO_RAD(angle);
-			float c = (float)cos(rad);
-			float s = (float)sin(rad);
+			float rad = DEG_TO_RAD_F(angle);
+			float c = cosf(rad);
+			float s = sinf(rad);
 			this->data[0] = this->data[4] = c;
 			this->data[1] = -s;
 			this->data[3] = s;
@@ -207,9 +207,9 @@ namespace gtypes
 		/// @param[in] angle The rotation angle.
 		inline void setRotation3D(const Vector3<float>& axis, float angle)
 		{
-			double rad = DEG_TO_RAD(angle);
-			float c = (float)cos(rad);
-			float s = (float)sin(rad);
+			float rad = DEG_TO_RAD_F(angle);
+			float c = cosf(rad);
+			float s = sinf(rad);
 			Vector3<float> v = axis.normalized();
 			float c1 = 1.0f - c;
 			float xyc1 = v.x * v.y * c1;
@@ -227,10 +227,10 @@ namespace gtypes
 		inline void setRotation3DX(float angle)
 		{
 			memset(this->data, 0, sizeof(this->data));
-			double rad = DEG_TO_RAD(angle);
+			float rad = DEG_TO_RAD_F(angle);
 			this->data[0] = 1.0f;
-			this->data[4] = this->data[8] = (float)cos(rad);
-			this->data[5] = (float)sin(rad);
+			this->data[4] = this->data[8] = cosf(rad);
+			this->data[5] = sinf(rad);
 			this->data[7] = -this->data[5];
 		}
 		/// @brief Sets the 3D Y rotation of the Matrix3.
@@ -238,9 +238,9 @@ namespace gtypes
 		inline void setRotation3DY(float angle)
 		{
 			memset(this->data, 0, sizeof(this->data));
-			double rad = DEG_TO_RAD(angle);
-			this->data[0] = this->data[8] = (float)cos(rad);
-			this->data[6] = (float)sin(rad);
+			float rad = DEG_TO_RAD_F(angle);
+			this->data[0] = this->data[8] = cosf(rad);
+			this->data[6] = sinf(rad);
 			this->data[4] = 1.0f;
 			this->data[2] = -this->data[6];
 		}

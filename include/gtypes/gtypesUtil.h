@@ -21,6 +21,14 @@
 /// @param[in] radians Angle in radians.
 /// @return Angle in degrees.
 #define RAD_TO_DEG(radians) ((radians) * 57.295779513082320876798154814105)
+/// @brief Converts degrees into radians.
+/// @param[in] degrees Angle in degrees.
+/// @return Angle in radians.
+#define DEG_TO_RAD_F(degrees) ((degrees) * 0.01745329251994329576923690768489f)
+/// @brief Converts radians into degrees.
+/// @param[in] radians Angle in radians.
+/// @return Angle in degrees.
+#define RAD_TO_DEG_F(radians) ((radians) * 57.295779513082320876798154814105f)
 
 /// @brief gtypes e-tolerance.
 #define G_E_TOLERANCE 0.000001

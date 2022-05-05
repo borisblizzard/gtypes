@@ -317,14 +317,14 @@ namespace gtypes
 		/// @return The slerped Quaternion.
 		inline static Quaternion slerp(const Quaternion& a, const Quaternion& b, float factor)
 		{
-			float theta = (float)acos(a.dot(b));
-			float sinTheta = (float)sin(theta);
+			float theta = acosf(a.dot(b));
+			float sinTheta = sinf(theta);
 			float w1 = 1.0f - factor;
 			float w2 = factor;
 			if (sinTheta > G_E_TOLERANCE)
 			{
-				w1 = (float)(sin(1.0 - factor) * theta) / sinTheta;
-				w2 = (float)(sin((double)factor) * theta) / sinTheta;
+				w1 = sinf(1.0f - factor) * theta / sinTheta;
+				w2 = sinf(factor) * theta / sinTheta;
 			}
 			return Quaternion(a * w1 + b * w2);
 		}
@@ -345,7 +345,7 @@ namespace gtypes
 		inline static Quaternion fromAxisAngle(const Vector3<float>& axis, float angle)
 		{
 			float theta = (float)DEG_TO_RAD(angle) * 0.5f;
-			return Quaternion(axis.normalized() * (float)sin(theta), (float)cos(theta));
+			return Quaternion(axis.normalized() * sinf(theta), cosf(theta));
 		}
 		/// @brief Creates a Quaternion from Euler angles.
 		/// @param[in] yaw The "yaw" angle.
@@ -354,9 +354,9 @@ namespace gtypes
 		/// @return The Quaternion.
 		inline static Quaternion fromEulerAngles(float yaw, float pitch, float roll)
 		{
-			Quaternion y(0.0f, -(float)sin(yaw * 0.5f), 0.0f, (float)cos(yaw * 0.5f));
-			Quaternion p(-(float)sin(pitch * 0.5f), 0.0f, 0.0f, (float)cos(pitch * 0.5f));
-			Quaternion r(0.0f, 0.0f, -(float)sin(roll * 0.5), (float)cos(roll * 0.5f));
+			Quaternion y(0.0f, -sinf(yaw * 0.5f), 0.0f, cosf(yaw * 0.5f));
+			Quaternion p(-sinf(pitch * 0.5f), 0.0f, 0.0f, cosf(pitch * 0.5f));
+			Quaternion r(0.0f, 0.0f, -sinf(roll * 0.5f), cosf(roll * 0.5f));
 			return (y * p * r);
 		}
 
