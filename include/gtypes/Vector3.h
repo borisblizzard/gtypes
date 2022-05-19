@@ -126,6 +126,28 @@ namespace gtypes
 			result.normalize();
 			return result;
 		}
+		/// @brief Rotates the current Vector3 by an angle in regards to another Vector3.
+		/// @param[in] angle The angle.
+		/// @param[in] other The other Vector3.
+		/// @note Using Rodrigues' rotation formula.
+		inline void rotate(float angle, const Vector3<T>& other)
+		{
+			double radians = DEG_TO_RAD(angle);
+			double sinRadians = sin(radians);
+			double cosRadians = cos(radians);
+			Vector3<T> unit = other.normalized();
+			*this = *this * cosRadians + unit.cross(*this) * sinRadians + unit * (unit.dot(*this) * (1 - cosRadians));
+		}
+		/// @brief Creates a rotated Vector3 from this Vector3.
+		/// @param[in] angle The angle.
+		/// @param[in] other The other Vector3.
+		/// @return The rotated Vector3.
+		inline Vector3<T> rotated(float angle, const Vector3<T>& other) const
+		{
+			Vector3<T> result(this->x, this->y, this->z);
+			result.rotate(angle, other);
+			return result;
+		}
 		/// @brief Calculates the dot-product between this and another Vector3.
 		/// @param[in] other The other Vector3.
 		/// @return The dot-product.
