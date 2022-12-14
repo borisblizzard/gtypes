@@ -18,7 +18,7 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
-      <DisableSpecificWarnings>4251;4834;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4251;4834;4003;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -27,10 +27,13 @@
       <AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
     <PostBuildEvent>
-      <Command Condition="'$(ConfigurationType)'=='StaticLibrary'">xcopy "$(TargetPath)" "$(OutDir)..\..\..\" /Y /V</Command>
+      <Command Condition="'$(ConfigurationType)'=='StaticLibrary'">xcopy "$(TargetPath)" "$(OutDir)..\..\..\" /Y /V
+xcopy "$(OutDir)$(TargetName).pdb" "$(OutDir)..\..\..\" /Y /V</Command>
       <Command Condition="'$(ConfigurationType)'=='DynamicLibrary'">xcopy "$(TargetPath)" "$(OutDir)..\..\..\" /Y /V
+xcopy "$(OutDir)$(TargetName).pdb" "$(OutDir)..\..\..\" /Y /V
 xcopy "$(OutDir)$(TargetName).lib" "$(OutDir)..\..\..\" /Y /V</Command>
-      <Command Condition="'$(ConfigurationType)'=='Application'">xcopy "$(OutDir)..\..\*.dll" "$(OutDir)" /Y /V</Command>
+      <Command Condition="'$(ConfigurationType)'=='Application'">xcopy "$(OutDir)..\..\*.dll" "$(OutDir)" /Y /V
+xcopy "$(OutDir)..\..\*.pdb" "$(OutDir)" /Y /V</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(HLTypesConfigurationType)'=='Debug'">

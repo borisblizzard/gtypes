@@ -12,5 +12,12 @@
     <BuildLog>
       <Path>$(HLTypesOutputDir)\lib\$(ProjectName)\$(Configuration)\$(MSBuildProjectName).log</Path>
     </BuildLog>
+    <ProjectReference>
+      <Private>false</Private>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+      <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
+    </ProjectReference>
   </ItemDefinitionGroup>
 </Project>
