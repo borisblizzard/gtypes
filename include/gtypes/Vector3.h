@@ -122,7 +122,7 @@ namespace gtypes
 		/// @return The normalized Vector3.
 		inline Vector3<T> normalized() const
 		{
-			Vector3<T> result(this->x, this->y, this->z);
+			Vector3<T> result(*this);
 			result.normalize();
 			return result;
 		}
@@ -144,7 +144,7 @@ namespace gtypes
 		/// @return The rotated Vector3.
 		inline Vector3<T> rotated(float angle, const Vector3<T>& other) const
 		{
-			Vector3<T> result(this->x, this->y, this->z);
+			Vector3<T> result(*this);
 			result.rotate(angle, other);
 			return result;
 		}

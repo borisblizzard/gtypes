@@ -65,6 +65,7 @@
     <ClInclude Include="..\..\include\gtypes\Rectangle.h" />
     <ClInclude Include="..\..\include\gtypes\Vector2.h" />
     <ClInclude Include="..\..\include\gtypes\Vector3.h" />
+    <ClInclude Include="..\..\include\gtypes\Vector4.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\..\fileproperties.rc">
