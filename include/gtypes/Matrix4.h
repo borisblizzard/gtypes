@@ -315,6 +315,20 @@ namespace gtypes
 			this->setReflection(quaternion.x, quaternion.y, quaternion.z, quaternion.w);
 		}
 
+		/// @brief Gets a calculated ortho-projection Rectangle.
+		/// @return Calculated ortho-projection Rectangle.
+		inline Rectangle<float> getOrthoProjection() const
+		{
+			Rectangle<float> result;
+			if (this->data[0] != 0.0f && this->data[5] != 0.0f)
+			{
+				result.w = 2.0f / this->data[0];
+				result.h = -2.0f / this->data[5];
+				result.x = (1.0f + this->data[12]) * result.w * 0.5f;
+				result.y = (1.0f - this->data[13]) * result.h * 0.5f;
+			}
+			return result;
+		}
 		/// @brief Creates an ortho-projection from a Rectangle.
 		/// @param[in] rect The Rectangle.
 		inline void setOrthoProjection(const Rectangle<float>& rect)
@@ -668,6 +682,21 @@ namespace gtypes
 		{
 			*this = *this * factor;
 			return (*this);
+		}
+
+		/// @brief Compares Matrix4 to another one.
+		/// @param[in] other The other Matrix4.
+		/// @return True if all values are equal.
+		inline bool operator==(const Matrix4& other)
+		{
+			return (memcmp(this->data, other.data, 16 * sizeof(float)) == 0);
+		}
+		/// @brief Compares Matrix4 to another one.
+		/// @param[in] other The other Matrix4.
+		/// @return True if all values are equal.
+		inline bool operator!=(const Matrix4& other)
+		{
+			return (!(*this == other));
 		}
 
 		/// @brief Casts this Matrix4 into a raw float array.

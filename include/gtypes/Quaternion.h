@@ -307,7 +307,7 @@ namespace gtypes
 		/// @note Beware of floating point errors.
 		inline bool operator!=(const Quaternion& other) const
 		{
-			return !(*this == other);
+			return (!(*this == other));
 		}
 
 		/// @brief Creates a Quaternion as s Spherical Linear intERPolation between two other Quaternions.

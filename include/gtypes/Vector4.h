@@ -401,7 +401,7 @@ namespace gtypes
 		/// @note Beware of floating point errors.
 		inline bool operator!=(const Vector4<T>& other) const
 		{
-			return !(*this == other);
+			return (!(*this == other));
 		}
 		
 	};

@@ -465,7 +465,7 @@ namespace gtypes
 		/// @note Beware of floating point errors.
 		inline bool operator!=(const Rectangle<T>& other) const
 		{
-			return !(*this == other);
+			return (!(*this == other));
 		}	
 		/// @brief Checks if one Rectangle is bigger than the other or the same size.
 		/// @param[in] other The other Rectangle.

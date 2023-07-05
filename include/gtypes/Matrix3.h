@@ -565,6 +565,21 @@ namespace gtypes
 			return (*this);
 		}
 
+		/// @brief Compares Matrix3 to another one.
+		/// @param[in] other The other Matrix3.
+		/// @return True if all values are equal.
+		inline bool operator==(const Matrix3& other)
+		{
+			return (memcmp(this->data, other.data, 9 * sizeof(float)) == 0);
+		}
+		/// @brief Compares Matrix3 to another one.
+		/// @param[in] other The other Matrix3.
+		/// @return True if all values are equal.
+		inline bool operator!=(const Matrix3& other)
+		{
+			return (!(*this == other));
+		}
+
 		/// @brief Casts this Matrix3 into a raw float array.
 		/// @return The raw float data of the Matrix3.
 		/// @note As this is a 3x3 matrix, the size of the array is always 9.
