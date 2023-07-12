@@ -180,7 +180,7 @@ namespace gtypes
 		/// @param[in] x X coordinate.
 		/// @param[in] y Y coordinate.
 		/// @param[in] z Z coordinate.
-		inline void setTranslation(float x, float y, float z)
+		inline void setTranslation(float x, float y, float z = 0.0f)
 		{
 			memset(this->data, 0, sizeof(this->data));
 			this->data[0] = this->data[5] = this->data[10] = this->data[15] = 1.0f;
@@ -198,11 +198,20 @@ namespace gtypes
 			this->data[13] = vector.y;
 			this->data[14] = vector.z;
 		}
+		/// @brief Sets the translation of the Matrix4.
+		/// @param[in] vector The Vector2 of the translation.
+		inline void setTranslation(const Vector2<float>& vector)
+		{
+			memset(this->data, 0, sizeof(this->data));
+			this->data[0] = this->data[5] = this->data[10] = this->data[15] = 1.0f;
+			this->data[12] = vector.x;
+			this->data[13] = vector.y;
+		}
 		/// @brief Sets the scale of the Matrix4.
 		/// @param[in] x X coordinate.
 		/// @param[in] y Y coordinate.
 		/// @param[in] z Z coordinate.
-		inline void setScale(float x, float y, float z)
+		inline void setScale(float x, float y, float z = 1.0f)
 		{
 			memset(this->data, 0, sizeof(this->data));
 			this->data[15] = 1.0f;
@@ -227,6 +236,16 @@ namespace gtypes
 			this->data[0] = vector.x;
 			this->data[5] = vector.y;
 			this->data[10] = vector.z;
+		}
+		/// @brief Sets the scale of the Matrix4.
+		/// @param[in] vector The Vector2 of the scale.
+		inline void setScale(const Vector2<float>& vector)
+		{
+			memset(this->data, 0, sizeof(this->data));
+			this->data[15] = 1.0f;
+			this->data[0] = vector.x;
+			this->data[5] = vector.y;
+			this->data[10] = 1.0f;
 		}
 		/// @brief Sets the rotation of the Matrix4.
 		/// @param[in] x X coordinate of the rotation axis.
@@ -388,7 +407,7 @@ namespace gtypes
 		/// @param[in] x X coordinate.
 		/// @param[in] y Y coordinate.
 		/// @param[in] z Z coordinate.
-		inline void translate(float x, float y, float z)
+		inline void translate(float x, float y, float z = 0.0f)
 		{
 			Matrix4 mat;
 			mat.setTranslation(x, y, z);
@@ -402,11 +421,19 @@ namespace gtypes
 			mat.setTranslation(vector);
 			this->operator*=(mat);
 		}
+		/// @brief Translates the Matrix4.
+		/// @param[in] vector The Vector3 to use for the translation.
+		inline void translate(const Vector2<float>& vector)
+		{
+			Matrix4 mat;
+			mat.setTranslation(vector);
+			this->operator*=(mat);
+		}
 		/// @brief Scales the Matrix4.
 		/// @param[in] x X coordinate.
 		/// @param[in] y Y coordinate.
 		/// @param[in] z Z coordinate.
-		inline void scale(float x, float y, float z)
+		inline void scale(float x, float y, float z = 1.0f)
 		{
 			Matrix4 mat;
 			mat.setScale(x, y, z);
@@ -423,6 +450,14 @@ namespace gtypes
 		/// @brief Scales the Matrix4.
 		/// @param[in] vector The Vector3 to use for the scaling.
 		inline void scale(const Vector3<float>& vector)
+		{
+			Matrix4 mat;
+			mat.setScale(vector);
+			this->operator*=(mat);
+		}
+		/// @brief Scales the Matrix4.
+		/// @param[in] vector The Vector2 to use for the scaling.
+		inline void scale(const Vector2<float>& vector)
 		{
 			Matrix4 mat;
 			mat.setScale(vector);
