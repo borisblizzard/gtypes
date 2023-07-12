@@ -49,7 +49,7 @@ namespace gtypes
 			x((T)other.x),
 			y((T)other.y),
 			z((T)other.z),
-			w((T)other.w),
+			w((T)other.w)
 		{
 		}
 		/// @brief Constructor.
@@ -71,7 +71,7 @@ namespace gtypes
 			x(v.x),
 			y(v.y),
 			z(v.z),
-			w(w),
+			w(w)
 		{
 		}
 		/// @brief Constructor.
@@ -82,7 +82,7 @@ namespace gtypes
 			x(v.x),
 			y(v.y),
 			z(z),
-			w(w),
+			w(w)
 		{
 		}
 		/// @brief Sets the values of the Vector4.
