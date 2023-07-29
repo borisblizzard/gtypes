@@ -257,6 +257,45 @@ namespace gtypes
 			return (this->y + this->h / 2);
 		}
 
+		/// @brief Scales all parameters.
+		/// @param[in] scaler The scaling Vector2 used.
+		template <typename S>
+		inline void rescale(const Vector2<S>& scaler)
+		{
+			this->x = (T)(this->x * scaler.x);
+			this->y = (T)(this->y * scaler.y);
+			this->w = (T)(this->w * scaler.x);
+			this->h = (T)(this->h * scaler.y);
+		}
+		/// @brief Scales all parameters.
+		/// @param[in] factor The scaling factor used.
+		template <typename S>
+		inline void rescale(const S& factor)
+		{
+			this->x = (T)(this->x * factor);
+			this->y = (T)(this->y * factor);
+			this->w = (T)(this->w * factor);
+			this->h = (T)(this->h * factor);
+		}
+		/// @brief Creates a new Rectangle that has all parameters scaled.
+		/// @param[in] scaler The scaling Vector2 used.
+		template <typename S>
+		inline Rectangle rescaled(const Vector2<S>& scaler) const
+		{
+			Rectangle<T> result(*this);
+			result.rescale(scaler);
+			return result;
+		}
+		/// @brief Creates a new Rectangle that has all parameters scaled.
+		/// @param[in] factor The scaling factor used.
+		template <typename S>
+		inline Rectangle rescaled(const S& factor) const
+		{
+			Rectangle<T> result(*this);
+			result.rescale(factor);
+			return result;
+		}
+
 		/// @brief Creates a new Rectangle that is clipped with another one.
 		/// @param[in] clipper The Rectangle used to clip the new one.
 		inline Rectangle clipped(const Rectangle<T>& clipper) const
@@ -367,7 +406,7 @@ namespace gtypes
 		/// @param[in] scale Factor with which to scale the Rectangle.
 		/// @return A new Rectangle that was scaled with a factor.
 		template <typename S>
-		inline Rectangle<T> operator*(S scale) const
+		inline Rectangle<T> operator*(const S& scale) const
 		{
 			return Rectangle<T>(this->x, this->y, (T)(this->w * scale), (T)(this->h * scale));
 		}
@@ -375,7 +414,7 @@ namespace gtypes
 		/// @param[in] scale Factor with which to scale the Rectangle.
 		/// @return A new Rectangle that was scaled with a factor.
 		template <typename S>
-		inline Rectangle<T> operator/(S scale) const
+		inline Rectangle<T> operator/(const S& scale) const
 		{
 			return Rectangle<T>(this->x, this->y, (T)(this->w / scale), (T)(this->h / scale));
 		}
@@ -435,7 +474,7 @@ namespace gtypes
 		/// @param[in] scale Factor with which to scale the Rectangle.
 		/// @return This Rectangle.
 		template <typename S>
-		inline Rectangle<T> operator*=(S scale)
+		inline Rectangle<T> operator*=(const S& scale)
 		{
 			this->w = (T)(this->w * scale);
 			this->h = (T)(this->h * scale);
@@ -445,7 +484,7 @@ namespace gtypes
 		/// @param[in] scale Factor with which to scale the Rectangle.
 		/// @return This Rectangle.
 		template <typename S>
-		inline Rectangle<T> operator/=(S scale)
+		inline Rectangle<T> operator/=(const S& scale)
 		{
 			this->w = (T)(this->w / scale);
 			this->h = (T)(this->h / scale);
