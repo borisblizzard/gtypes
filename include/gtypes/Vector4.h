@@ -16,6 +16,7 @@
 #include <math.h>
 
 #include "gtypesExport.h"
+#include "Rectangle.h"
 #include "Vector2.h"
 #include "Vector3.h"
 
@@ -117,6 +118,16 @@ namespace gtypes
 			this->y = v.y;
 			this->z = z;
 			this->w = w;
+		}
+		/// @brief Constructor.
+		/// @param[in] rect Rectangle.
+		template <typename S>
+		inline Vector4(const Rectangle<S>& rect) :
+			x((T)rect.x),
+			y((T)rect.y),
+			z((T)rect.w),
+			w((T)rect.h)
+		{
 		}
 
 		/// @brief Checks if this is a zero-length vector.
@@ -269,6 +280,18 @@ namespace gtypes
 			this->y = (T)other.y;
 			this->z = (T)other.z;
 			this->w = (T)other.w;
+			return (*this);
+		}
+		/// @brief Sets this Vector4 to a Rectangle.
+		/// @param[in] rect Rectangle.
+		/// @return This Vector4.
+		template <typename S>
+		inline Vector4<T> operator=(const Rectangle<S>& rect)
+		{
+			this->x = (T)rect.x;
+			this->y = (T)rect.y;
+			this->z = (T)rect.w;
+			this->w = (T)rect.h;
 			return (*this);
 		}
 		/// @brief Adds another Vector4 to this one.
