@@ -22,6 +22,7 @@
 #include "Quaternion.h"
 #include "Rectangle.h"
 #include "Vector3.h"
+#include "Vector4.h"
 
 namespace gtypes
 {
@@ -646,6 +647,16 @@ namespace gtypes
 			return Vector3<float>(this->data[0] * vector.x + this->data[4] * vector.y + this->data[8] * vector.z + this->data[12],
 				this->data[1] * vector.x + this->data[5] * vector.y + this->data[9] * vector.z + this->data[13],
 				this->data[2] * vector.x + this->data[6] * vector.y + this->data[10] * vector.z + this->data[14]);
+		}
+		/// @brief Multiplies a Matrix4 with a Quaternion.
+		/// @param[in] quaternion The Quaternion.
+		/// @return The resulting Quaternion.
+		inline Vector4<float> operator*(const Vector4<float>& vector) const
+		{
+			return Vector4<float>(this->data[0] * vector.x + this->data[4] * vector.y + this->data[8] * vector.z + this->data[12] * vector.w,
+				this->data[1] * vector.x + this->data[5] * vector.y + this->data[9] * vector.z + this->data[13] * vector.w,
+				this->data[2] * vector.x + this->data[6] * vector.y + this->data[10] * vector.z + this->data[14] * vector.w,
+				this->data[3] * vector.x + this->data[7] * vector.y + this->data[11] * vector.z + this->data[15] * vector.w);
 		}
 		/// @brief Multiplies a Matrix4 with a Quaternion.
 		/// @param[in] quaternion The Quaternion.
