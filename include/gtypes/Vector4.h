@@ -1,24 +1,17 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a 4D vector.
 
 #ifndef GTYPES_VECTOR_4_H
 #define GTYPES_VECTOR_4_H
 
 #include <math.h>
 
-#include "gtypesExport.h"
-#include "Rectangle.h"
-#include "Vector2.h"
-#include "Vector3.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/Rectangle.h"
+#include "gtypes/Vector2.h"
+#include "gtypes/Vector3.h"
 
 namespace gtypes
 {
@@ -28,20 +21,16 @@ namespace gtypes
 	{
 	public:
 		/// @brief X coordinate.
-		T x;
+		T x = 0;
 		/// @brief Y coordinate.
-		T y;
+		T y = 0;
 		/// @brief Z coordinate.
-		T z;
+		T z = 0;
 		/// @brief W coordinate.
-		T w;
+		T w = 0;
 
 		/// @brief Basic constructor.
-		inline Vector4() :
-			x(0),
-			y(0),
-			z(0),
-			w(0)
+		inline Vector4()
 		{
 		}
 		/// @brief Advanced copy constructor.
@@ -66,13 +55,25 @@ namespace gtypes
 		{
 		}
 		/// @brief Constructor.
+		/// @param[in] x X coordinate.
+		/// @param[in] y Y coordinate.
+		/// @param[in] v Vector2.
+		inline Vector4(T x, T y, const Vector2<T>& v) :
+			Vector4(x, x, v.x, v.y)
+		{
+		}
+		/// @brief Constructor.
 		/// @param[in] v Vector3.
 		/// @param[in] w W coordinate.
 		inline Vector4(const Vector3<T>& v, T w) :
-			x(v.x),
-			y(v.y),
-			z(v.z),
-			w(w)
+			Vector4(v.x, v.y, v.z, w)
+		{
+		}
+		/// @brief Constructor.
+		/// @param[in] x X coordinate.
+		/// @param[in] v Vector3.
+		inline Vector4(T x, const Vector3<T>& v) :
+			Vector4(x, v.x, v.y, v.z)
 		{
 		}
 		/// @brief Constructor.
@@ -80,23 +81,70 @@ namespace gtypes
 		/// @param[in] z Z coordinate.
 		/// @param[in] w W coordinate.
 		inline Vector4(const Vector2<T>& v, T z, T w) :
-			x(v.x),
-			y(v.y),
-			z(z),
-			w(w)
+			Vector4(v.x, v.y, z, w)
 		{
+		}
+		/// @brief Constructor.
+		/// @param[in] v0 Vector2.
+		/// @param[in] v1 Vector2.
+		inline Vector4(const Vector2<T>& v0, const Vector2<T>& v1) :
+			Vector4(v0.x, v0.y, v1.x, v1.y)
+		{
+		}
+		/// @brief Constructor.
+		/// @param[in] rect Rectangle.
+		inline Vector4(const Rectangle<T>& rect) :
+			Vector4(rect.x, rect.y, rect.w, rect.h)
+		{
+		}
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] x X coordinate.
+		/// @param[in] y Y coordinate.
+		inline void set(T x, T y)
+		{
+			this->x = x;
+			this->y = y;
+		}
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] x X coordinate.
+		/// @param[in] y Y coordinate.
+		/// @param[in] z Z coordinate.
+		inline void set(T x, T y, T z)
+		{
+			this->x = x;
+			this->y = y;
+			this->z = z;
 		}
 		/// @brief Sets the values of the Vector4.
 		/// @param[in] x X coordinate.
 		/// @param[in] y Y coordinate.
 		/// @param[in] z Z coordinate.
 		/// @param[in] w W coordinate.
-			inline void set(T x, T y, T z, T w)
+		inline void set(T x, T y, T z, T w)
 		{
 			this->x = x;
 			this->y = y;
 			this->z = z;
 			this->w = w;
+		}
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] x X coordinate.
+		/// @param[in] y Y coordinate.
+		/// @param[in] v Vector2.
+		inline void set(T x, T y, const Vector2<T>& v)
+		{
+			this->x = x;
+			this->y = y;
+			this->z = v.x;
+			this->w = v.y;
+		}
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] v Vector3.
+		inline void set(const Vector3<T>& v)
+		{
+			this->x = v.x;
+			this->y = v.y;
+			this->z = v.z;
 		}
 		/// @brief Sets the values of the Vector4.
 		/// @param[in] v Vector3.
@@ -109,6 +157,32 @@ namespace gtypes
 			this->w = w;
 		}
 		/// @brief Sets the values of the Vector4.
+		/// @param[in] x X coordinate.
+		/// @param[in] v Vector3.
+		inline void set(T x, const Vector3<T>& v)
+		{
+			this->x = x;
+			this->y = v.x;
+			this->z = v.y;
+			this->w = v.z;
+		}
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] v Vector2.
+		inline void set(const Vector2<T>& v)
+		{
+			this->x = v.x;
+			this->y = v.y;
+		}
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] v Vector2.
+		/// @param[in] z Z coordinate.
+		inline void set(const Vector2<T>& v, T z)
+		{
+			this->x = v.x;
+			this->y = v.y;
+			this->z = z;
+		}
+		/// @brief Sets the values of the Vector4.
 		/// @param[in] v Vector2.
 		/// @param[in] z Z coordinate.
 		/// @param[in] w W coordinate.
@@ -119,15 +193,24 @@ namespace gtypes
 			this->z = z;
 			this->w = w;
 		}
-		/// @brief Constructor.
-		/// @param[in] rect Rectangle.
-		template <typename S>
-		inline Vector4(const Rectangle<S>& rect) :
-			x((T)rect.x),
-			y((T)rect.y),
-			z((T)rect.w),
-			w((T)rect.h)
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] v0 Vector2.
+		/// @param[in] v1 Vector2.
+		inline void set(const Vector2<T>& v0, const Vector2<T>& v1)
 		{
+			this->x = v0.x;
+			this->y = v0.y;
+			this->z = v1.x;
+			this->w = v1.y;
+		}
+		/// @brief Sets the values of the Vector4.
+		/// @param[in] rect Rectangle.
+		inline void set(const Rectangle<T>& rect)
+		{
+			this->x = rect.x;
+			this->y = rect.y;
+			this->z = rect.w;
+			this->w = rect.h;
 		}
 
 		/// @brief Checks if this is a zero-length vector.
@@ -171,34 +254,33 @@ namespace gtypes
 			result.normalize();
 			return result;
 		}
-		/// @brief Rotates the current Vector4 by an angle in regards to another Vector4.
-		/// @param[in] angle The angle.
-		/// @param[in] other The other Vector4.
-		/// @note Using Rodrigues' rotation formula.
-		inline void rotate(float angle, const Vector4<T>& other)
-		{
-			double radians = DEG_TO_RAD(angle);
-			double sinRadians = sin(radians);
-			double cosRadians = cos(radians);
-			Vector4<T> unit = other.normalized();
-			*this = *this * cosRadians + unit.cross(*this) * sinRadians + unit * (unit.dot(*this) * (1 - cosRadians));
-		}
-		/// @brief Creates a rotated Vector4 from this Vector4.
-		/// @param[in] angle The angle.
-		/// @param[in] other The other Vector4.
-		/// @return The rotated Vector4.
-		inline Vector4<T> rotated(float angle, const Vector4<T>& other) const
-		{
-			Vector4<T> result(*this);
-			result.rotate(angle, other);
-			return result;
-		}
 		/// @brief Calculates the dot-product between this and another Vector4.
 		/// @param[in] other The other Vector4.
 		/// @return The dot-product.
 		inline T dot(const Vector4<T>& other) const
 		{
 			return (this->x * other.x + this->y * other.y + this->z * other.z + this->w * other.w);
+		}
+		/// @brief Finds the intersection between two lines in space. The Vector4 is treated as a (x1,y1) -> (x2,y2) vector with z and w being x2 and y2 respectively.
+		/// @param[in] other The other Vector4.
+		/// @param[out] result The resulting Vector2.
+		/// @return True if an intersection was found.
+		inline bool lineIntersection(const Vector4<T>& other, Vector2<float>& result) const
+		{
+			float A2 = (float)(other.w - other.y);
+			float B2 = (float)(other.z - other.x);
+			float C2 = (float)(A2 * other.x + B2 * other.y);
+			float A1 = (float)(this->w - this->y);
+			float B1 = (float)(this->z - this->x);
+			float C1 = (float)(A1 * this->x + B1 * this->y);
+			float det = A1 * B2 - A2 * B1;
+			if (det == 0.0f)
+			{
+				return false;
+			}
+			float invDet = 1.0f / det;
+			result.set((B2 * C1 - B1 * C2) * invDet, -(A1 * C2 - A2 * C1) * invDet);
+			return true;
 		}
 
 		/// @brief Creates an inverted Vector4.

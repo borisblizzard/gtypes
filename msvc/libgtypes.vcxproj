@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugDLL|Win32">
+      <Configuration>DebugDLL</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseDLL|Win32">
+      <Configuration>ReleaseDLL</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugDLL|x64">
+      <Configuration>DebugDLL</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseDLL|x64">
+      <Configuration>ReleaseDLL</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{9C043B29-DB40-48D5-97D8-1BC44128E3BA}</ProjectGuid>
+    <RootNamespace>gtypes</RootNamespace>
+  </PropertyGroup>
+  <Import Project="..\..\hltypes\msvc\props-generic\system.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <Import Project="props\default.props" />
+  <Import Project="..\..\hltypes\msvc\props-generic\platform-$(Platform).props" />
+  <Import Project="..\..\hltypes\msvc\props-generic\configurations.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\..\hltypes\msvc\props-generic\build-defaults.props" />
+  <Import Project="props\configuration.props" />
+  <ItemGroup>
+    <ClCompile Include="..\src\gtypes.cpp" />
+    <ClCompile Include="..\src\Matrix3.cpp" />
+    <ClCompile Include="..\src\Quaternion.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\gtypes\CatmullRomSpline2.h" />
+    <ClInclude Include="..\include\gtypes\CatmullRomSpline3.h" />
+    <ClInclude Include="..\include\gtypes\constants.h" />
+    <ClInclude Include="..\include\gtypes\gtypes.h" />
+    <ClInclude Include="..\include\gtypes\gtypesExport.h" />
+    <ClInclude Include="..\include\gtypes\gtypesUtil.h" />
+    <ClInclude Include="..\include\gtypes\Matrix3.h" />
+    <ClInclude Include="..\include\gtypes\Matrix4.h" />
+    <ClInclude Include="..\include\gtypes\Quaternion.h" />
+    <ClInclude Include="..\include\gtypes\Rectangle.h" />
+    <ClInclude Include="..\include\gtypes\Vector2.h" />
+    <ClInclude Include="..\include\gtypes\Vector3.h" />
+    <ClInclude Include="..\include\gtypes\Vector4.h" />
+    <ClInclude Include="..\src\version.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\fileproperties.rc">
+      <ExcludedFromBuild Condition="'$(ConfigurationType)'=='StaticLibrary'">true</ExcludedFromBuild>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\hltypes\msvc\libhltypes.vcxproj">
+      <Project>{e4d373bf-e227-48b9-99e6-84987e8674ec}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="..\..\hltypes\msvc\props-generic\final.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

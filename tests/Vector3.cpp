@@ -1,11 +1,16 @@
 #define _HTEST_LIB gtypes
 #define _HTEST_CLASS Vector3
-#include <htest/htest.h>
+#include <type_traits>
 
-#include "Vector3.h"
+#include <gtypes/Vector3.h>
+#include <htest/htest.h>
 
 #define E_TOLRANCE 0.0001f
 
+// rotate() of a gvec3i normalizes the axis, and length() of gvec3i converts the sum of squares to float (C4244, docs-llm/vectors.md)
+#ifdef _MSC_VER
+#pragma warning(disable : 4244)
+#endif
 
 static bool vec3eqf(const gvec3f& v1, const gvec3f& v2)
 {
@@ -181,6 +186,37 @@ HTEST_CASE(notEqual)
 	gvec3f v1(4, 6, 8);
 	gvec3f v2(2, 3, 4);
 	HTEST_ASSERT(v1 != v2, "");
+}
+
+HTEST_CASE(crossRightHanded)
+{
+	HTEST_ASSERT(gvec3f(1.0f, 0.0f, 0.0f).cross(gvec3f(0.0f, 1.0f, 0.0f)) == gvec3f(0.0f, 0.0f, 1.0f), "cross() is right-handed: (1, 0, 0) x (0, 1, 0) is (0, 0, 1)");
+}
+
+HTEST_CASE(rotate)
+{
+	HTEST_ASSERT(vec3eqf(gvec3f(1.0f, 0.0f, 0.0f).rotated(90.0f, gvec3f(0.0f, 0.0f, 1.0f)), gvec3f(0.0f, 1.0f, 0.0f)), "rotate(90, (0, 0, 1)) maps (1, 0, 0) to (0, 1, 0)");
+	HTEST_ASSERT(vec3eqf(gvec3f(1.0f, 2.0f, 3.0f).rotated(60.0f, gvec3f(0.0f, 0.0f, 0.0f)), gvec3f(0.5f, 1.0f, 1.5f)), "rotate() with a null axis returns v * cos(angle)");
+	HTEST_ASSERT(gvec3i(0, 0, 5).rotated(90.0f, gvec3i(1, 1, 0)) == gvec3i(0, 0, 0), "rotate() of an int vector normalizes the axis in int: an axis that is not axis-aligned becomes the null vector");
+}
+
+HTEST_CASE(defaultValues)
+{
+	gvec3f v;
+	HTEST_ASSERT(v.x == 0.0f && v.y == 0.0f && v.z == 0.0f, "a default-constructed vector is null");
+}
+
+HTEST_CASE(compoundCopy)
+{
+	gvec3f a(1.0f, 1.0f, 1.0f);
+	gvec3f b(1.0f, 2.0f, 3.0f);
+	(a += b) += b;
+	HTEST_ASSERT(a == gvec3f(2.0f, 3.0f, 4.0f), "the compound operators return a copy: (a += b) += b adds b to a once");
+}
+
+HTEST_CASE(typeProperties)
+{
+	HTEST_ASSERT(sizeof(gvec3f) == 12 && std::is_standard_layout<gvec3f>::value && std::is_trivially_copyable<gvec3f>::value, "gvec3f is 12 bytes, standard layout and trivially copyable");
 }
 
 HTEST_SUITE_END

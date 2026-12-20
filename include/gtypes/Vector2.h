@@ -1,22 +1,15 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a 2D vector.
 
 #ifndef GTYPES_VECTOR_2_H
 #define GTYPES_VECTOR_2_H
 
 #include <math.h>
 
-#include "gtypesExport.h"
-#include "gtypesUtil.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/gtypesUtil.h"
 
 namespace gtypes
 {
@@ -26,14 +19,12 @@ namespace gtypes
 	{
 	public:
 		/// @brief X coordinate.
-		T x;
+		T x = 0;
 		/// @brief Y coordinate.
-		T y;
+		T y = 0;
 
 		/// @brief Basic constructor.
-		inline Vector2() :
-			x(0),
-			y(0)
+		inline Vector2()
 		{
 		}
 		/// @brief Advanced copy constructor.
@@ -80,7 +71,7 @@ namespace gtypes
 			return (this->x * this->x + this->y * this->y);
 		}
 		/// @return Calculates the angle of the Vector2.
-		/// @note An angle of 0° means x = 1 and y = 0. The angle increases in a counterclockwise direction.
+		/// @note An angle of 0Â° means x = 1 and y = 0. The angle increases in a counterclockwise direction.
 		inline float angle() const
 		{
 			return (float)RAD_TO_DEG(atan2(-this->y, this->x));
@@ -153,6 +144,13 @@ namespace gtypes
 		inline T dot(const Vector2<T>& other) const
 		{
 			return (this->x * other.x + this->y * other.y);
+		}
+		/// @brief Calculates the cross-product between this and another Vector2.
+		/// @param[in] other The other Vector2.
+		/// @return The cross-product.
+		inline T cross(const Vector2<T>& other) const
+		{
+			return (this->x * other.y - this->y * other.x);
 		}
 
 		/// @brief Creates an inverted Vector2.
@@ -319,7 +317,7 @@ namespace gtypes
 		/// @note Beware of floating point errors.
 		inline bool operator==(const Vector2<T>& other) const
 		{
-			return (x == other.x && y == other.y);
+			return (this->x == other.x && this->y == other.y);
 		}
 		/// @brief Checks if two Vector2s are not equal.
 		/// @param[in] other The other Vector2.

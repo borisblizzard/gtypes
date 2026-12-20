@@ -1,20 +1,13 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a rectangle.
 
 #ifndef GTYPES_RECTANGLE_H
 #define GTYPES_RECTANGLE_H
 
-#include "gtypesExport.h"
-#include "Vector2.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/Vector2.h"
 
 namespace gtypes
 {
@@ -24,20 +17,16 @@ namespace gtypes
 	{
 	public:
 		/// @brief X coordinate.
-		T x;
+		T x = 0;
 		/// @brief Y coordinate.
-		T y;
+		T y = 0;
 		/// @brief Width.
-		T w;
+		T w = 0;
 		/// @brief Height.
-		T h;
+		T h = 0;
 	
 		/// @brief Basic constructor.
-		inline Rectangle() :
-			x(0),
-			y(0),
-			w(0),
-			h(0)
+		inline Rectangle()
 		{
 		}
 		/// @brief Advanced copy constructor.
@@ -352,19 +341,19 @@ namespace gtypes
 			return (this->x <= other.x && this->x + this->w >= other.x + other.w &&
 				this->y <= other.y && this->y + this->h >= other.y + other.h);
 		}
-		/// @brief Checks a point is inside the Rectangle.
+		/// @brief Checks if a point is inside the Rectangle.
 		/// @param[in] position The point's position.
-		/// @return True if the points is inside the Rectangle.
-		/// @note This returns true if the point lies on the left or upper border, but false if it lies on the right or bottom order.
+		/// @return True if the point is inside the Rectangle.
+		/// @note This returns true if the point lies on the left or upper border, but false if it lies on the right or bottom border.
 		inline bool isPointInside(const Vector2<T>& position) const
 		{
 			return (position.x >= this->x && position.y >= this->y && position.x < this->x + this->w && position.y < this->y + this->h);
 		}
-		/// @brief Checks a point is inside the Rectangle.
+		/// @brief Checks if a point is inside the Rectangle.
 		/// @param[in] x X coordinate.
 		/// @param[in] y Y coordinate.
-		/// @return True if the points is inside the Rectangle.
-		/// @note This returns true if the point lies on the left or upper border, but false if it lies on the right or bottom order.
+		/// @return True if the point is inside the Rectangle.
+		/// @note This returns true if the point lies on the left or upper border, but false if it lies on the right or bottom border.
 		inline bool isPointInside(T x, T y) const
 		{
 			return (x >= this->x && y >= this->y && x < this->x + this->w && y < this->y + this->h);
@@ -505,38 +494,36 @@ namespace gtypes
 		inline bool operator!=(const Rectangle<T>& other) const
 		{
 			return (!(*this == other));
-		}	
-		/// @brief Checks if one Rectangle is bigger than the other or the same size.
-		/// @param[in] other The other Rectangle.
-		/// @return True if the the first Rectangle is bigger than the other or the same size.
-		/// @note Beware of floating point errors.
-		inline bool operator>=(const Rectangle<T>& other) const
-		{
-			return (this->w * this->h >= other.w * other.h);
 		}
-		/// @brief Checks if one Rectangle is bigger than the other.
-		/// @param[in] other The other Rectangle.
-		/// @return True if the the first Rectangle is bigger than the other.
-		/// @note Beware of floating point errors.
-		inline bool operator>(const Rectangle<T>& other) const
+
+		/// @brief Checks if a point is inside a non-axis-aligned Rectangle.
+		/// @param[in] topLeft Top left corner.
+		/// @param[in] topRight Top right corner.
+		/// @param[in] bottomLeft Bottom left corner.
+		/// @param[in] bottomRight Bottom right corner.
+		/// @param[in] point Point to check.
+		/// @return True if the point is inside the Rectangle.
+		/// @note This returns true if the point lies on the left or upper border, but false if it lies on the right or bottom border.
+		inline static bool isPointInNonAxisAlignedRectangle(const Vector2<T>& topLeft, const Vector2<T>& topRight,
+			const Vector2<T>& bottomLeft, const Vector2<T>& bottomRight, const Vector2<T>& point)
 		{
-			return (this->w * this->h > other.w * other.h);
-		}
-		/// @brief Checks if one Rectangle is smaller than the other or the same size.
-		/// @param[in] other The other Rectangle.
-		/// @return True if the the first Rectangle is smaller than the other or the same size.
-		/// @note Beware of floating point errors.
-		inline bool operator<=(const Rectangle<T>& other) const
-		{
-			return (this->w * this->h <= other.w * other.h);
-		}
-		/// @brief Checks if one Rectangle is smaller than the other.
-		/// @param[in] other The other Rectangle.
-		/// @return True if the the first Rectangle is smaller than the other.
-		/// @note Beware of floating point errors.
-		inline bool operator<(const Rectangle<T>& other) const
-		{
-			return (this->w * this->h < other.w * other.h);
+			if ((topLeft - bottomLeft).cross(point - bottomLeft) < 0.0f) // left
+			{
+				return false;
+			}
+			if ((topRight - topLeft).cross(point - topLeft) < 0.0f) // top
+			{
+				return false;
+			}
+			if ((bottomRight - topRight).cross(point - topRight) <= 0.0f) // right
+			{
+				return false;
+			}
+			if ((bottomLeft - bottomRight).cross(point - bottomRight) <= 0.0f) // bottom
+			{
+				return false;
+			}
+			return true;
 		}
 
 	};

@@ -1,14 +1,7 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a 3x3 matrix.
 
 #ifndef GTYPES_MATRIX_3_H
 #define GTYPES_MATRIX_3_H
@@ -16,10 +9,10 @@
 #include <math.h>
 #include <string.h>
 
-#include "gtypesExport.h"
-#include "gtypesUtil.h"
-#include "Vector2.h"
-#include "Vector3.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/gtypesUtil.h"
+#include "gtypes/Vector2.h"
+#include "gtypes/Vector3.h"
 
 namespace gtypes
 {
@@ -30,12 +23,12 @@ namespace gtypes
 	{
 	public:
 		/// @brief The Matrix data.
-		float data[9];
+		/// @note The identity, which is what the basic constructor makes. Every other constructor sets all values itself.
+		float data[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 	
 		/// @brief Basic constructor.
 		inline Matrix3()
 		{
-			this->setIdentity();
 		}
 		/// @brief Constructor.
 		/// @param[in] m0 Matrix value 0.
@@ -47,9 +40,9 @@ namespace gtypes
 		/// @param[in] m6 Matrix value 6.
 		/// @param[in] m7 Matrix value 7.
 		/// @param[in] m8 Matrix value 8.
-		inline Matrix3(float m0, float m1, float m2, float m3, float m4, float m5, float m6, float m7, float m8)
+		inline Matrix3(float m0, float m1, float m2, float m3, float m4, float m5, float m6, float m7, float m8) :
+			data{ m0, m1, m2, m3, m4, m5, m6, m7, m8 }
 		{
-			this->set(m0, m1, m2, m3, m4, m5, m6, m7, m8);
 		}
 		/// @brief Constructor.
 		/// @param[in] m Array of values.
@@ -60,7 +53,7 @@ namespace gtypes
 		}
 		/// @brief Constructor.
 		/// @param[in] mat4 The Matrix4 to construct this Matrix3 from.
-		Matrix3(const Matrix4& mat4);
+		explicit Matrix3(const Matrix4& mat4);
 		
 		/// @brief Sets the Matrix3 values.
 		/// @param[in] m0 Matrix value 0.
@@ -86,14 +79,17 @@ namespace gtypes
 			memcpy(this->data, m, sizeof(this->data));
 		}
 		/// @brief Sets the Matrix3 values.
-		/// @param[in] mat4 The Matrix4 to construct this Matrix3 from.
-		void set(const Matrix4& mat4);
-		/// @brief Sets the Matrix3 values.
 		/// @param[in] other The other Matrix3.
 		inline void set(const Matrix3& other)
 		{
 			memcpy(this->data, other.data, sizeof(this->data));
 		}
+		/// @brief Sets the Matrix3 values.
+		/// @param[in] mat4 The Matrix4 to construct this Matrix3 from.
+		void set(const Matrix4& mat4);
+		/// @brief Sets the Matrix3 values and ensures that transform data is preserved.
+		/// @param[in] mat4 The Matrix4 to construct this Matrix3 from.
+		void setTransform(const Matrix4& mat4);
 
 		/// @brief Sets all values of the Matrix3 to zero.
 		inline void setZero()
@@ -451,8 +447,8 @@ namespace gtypes
 		/// @brief Ortho-normalizes the Matrix.
 		inline void orthoNormalize()
 		{
-			Vector3<float> x(data[0], data[1], data[2]);
-			Vector3<float> y(data[3], data[4], data[5]);
+			Vector3<float> x(this->data[0], this->data[1], this->data[2]);
+			Vector3<float> y(this->data[3], this->data[4], this->data[5]);
 			Vector3<float> z;
 			x.normalize();
 			z = x.cross(y);
@@ -477,15 +473,15 @@ namespace gtypes
 		/// @return The resulting Matrix3.
 		inline Matrix3 operator*(const Matrix3& other) const
 		{
-			return Matrix3(this->data[0] * other[0] + this->data[3] * other[1] + this->data[6] * other[2],
-				this->data[1] * other[0] + this->data[4] * other[1] + this->data[7] * other[2],
-				this->data[2] * other[0] + this->data[5] * other[1] + this->data[8] * other[2],
-				this->data[0] * other[3] + this->data[3] * other[4] + this->data[6] * other[5],
-				this->data[1] * other[3] + this->data[4] * other[4] + this->data[7] * other[5],
-				this->data[2] * other[3] + this->data[5] * other[4] + this->data[8] * other[5],
-				this->data[0] * other[6] + this->data[3] * other[7] + this->data[6] * other[8],
-				this->data[1] * other[6] + this->data[4] * other[7] + this->data[7] * other[8],
-				this->data[2] * other[6] + this->data[5] * other[7] + this->data[8] * other[8]);
+			return Matrix3(this->data[0] * other.data[0] + this->data[3] * other.data[1] + this->data[6] * other.data[2],
+				this->data[1] * other.data[0] + this->data[4] * other.data[1] + this->data[7] * other.data[2],
+				this->data[2] * other.data[0] + this->data[5] * other.data[1] + this->data[8] * other.data[2],
+				this->data[0] * other.data[3] + this->data[3] * other.data[4] + this->data[6] * other.data[5],
+				this->data[1] * other.data[3] + this->data[4] * other.data[4] + this->data[7] * other.data[5],
+				this->data[2] * other.data[3] + this->data[5] * other.data[4] + this->data[8] * other.data[5],
+				this->data[0] * other.data[6] + this->data[3] * other.data[7] + this->data[6] * other.data[8],
+				this->data[1] * other.data[6] + this->data[4] * other.data[7] + this->data[7] * other.data[8],
+				this->data[2] * other.data[6] + this->data[5] * other.data[7] + this->data[8] * other.data[8]);
 		}
 		/// @brief Multiplies each value of a Matrix3 with a factor.
 		/// @param[in] factor The multiplication factor.
@@ -495,6 +491,14 @@ namespace gtypes
 			return Matrix3(this->data[0] * factor, this->data[1] * factor, this->data[2] * factor,
 				this->data[3] * factor, this->data[4] * factor, this->data[5] * factor,
 				this->data[6] * factor, this->data[7] * factor, this->data[8] * factor);
+		}
+		/// @brief Multiplies a Matrix3 with a Vector2.
+		/// @param[in] vector The Vector2.
+		/// @return The resulting Vector2.
+		inline Vector2<float> operator*(const Vector2<float>& vector) const
+		{
+			return Vector2<float>(this->data[0] * vector.x + this->data[3] * vector.y + this->data[6],
+				this->data[1] * vector.x + this->data[4] * vector.y + this->data[7]);
 		}
 		/// @brief Multiplies a Matrix3 with a Vector3.
 		/// @param[in] vector The Vector3.
@@ -510,18 +514,18 @@ namespace gtypes
 		/// @return The resulting Matrix3.
 		inline Matrix3 operator+(const Matrix3& other) const
 		{
-			return Matrix3(this->data[0] + other[0], this->data[1] + other[1], this->data[2] + other[2],
-				this->data[3] + other[3], this->data[4] + other[4], this->data[5] + other[5],
-				this->data[6] + other[6], this->data[7] + other[7], this->data[8] + other[8]);
+			return Matrix3(this->data[0] + other.data[0], this->data[1] + other.data[1], this->data[2] + other.data[2],
+				this->data[3] + other.data[3], this->data[4] + other.data[4], this->data[5] + other.data[5],
+				this->data[6] + other.data[6], this->data[7] + other.data[7], this->data[8] + other.data[8]);
 		}
 		/// @brief Subtracts two Matrix3s.
 		/// @param[in] other The other Matrix3.
 		/// @return The resulting Matrix3.
 		inline Matrix3 operator-(const Matrix3& other) const
 		{
-			return Matrix3(this->data[0] - other[0], this->data[1] - other[1], this->data[2] - other[2],
-				this->data[3] - other[3], this->data[4] - other[4], this->data[5] - other[5],
-				this->data[6] - other[6], this->data[7] - other[7], this->data[8] - other[8]);
+			return Matrix3(this->data[0] - other.data[0], this->data[1] - other.data[1], this->data[2] - other.data[2],
+				this->data[3] - other.data[3], this->data[4] - other.data[4], this->data[5] - other.data[5],
+				this->data[6] - other.data[6], this->data[7] - other.data[7], this->data[8] - other.data[8]);
 		}
 
 		/// @brief Sets this Matrix3 to another one.
@@ -568,14 +572,14 @@ namespace gtypes
 		/// @brief Compares Matrix3 to another one.
 		/// @param[in] other The other Matrix3.
 		/// @return True if all values are equal.
-		inline bool operator==(const Matrix3& other)
+		inline bool operator==(const Matrix3& other) const
 		{
 			return (memcmp(this->data, other.data, 9 * sizeof(float)) == 0);
 		}
 		/// @brief Compares Matrix3 to another one.
 		/// @param[in] other The other Matrix3.
 		/// @return True if all values are equal.
-		inline bool operator!=(const Matrix3& other)
+		inline bool operator!=(const Matrix3& other) const
 		{
 			return (!(*this == other));
 		}

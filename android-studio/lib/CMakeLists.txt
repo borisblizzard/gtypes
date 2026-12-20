@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.18.1)
+cmake_minimum_required(VERSION 4.0.2)
 set(CMAKE_VERBOSE_MAKEFILE on)
 
 project(gtypes)
@@ -13,7 +13,7 @@ file(
 
 add_library(gtypes STATIC ${CppSrc})
 
-include_directories(AFTER "../../include/gtypes")
+include_directories(AFTER "../../../hltypes/include")
 
 add_definitions(
 	-DGTYPES_EXPORTS

@@ -1,26 +1,18 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a Catmull Rom Spline in 2D space.
 
 #ifndef GTYPES_CATMULL_ROM_SPLINE_2_H
 #define GTYPES_CATMULL_ROM_SPLINE_2_H
 
 #include <map>
 #include <math.h>
-#include <stdio.h>
 #include <vector>
 
-#include "gtypesExport.h"
-#include "gtypesUtil.h"
-#include "Vector2.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/gtypesUtil.h"
+#include "gtypes/Vector2.h"
 
 namespace gtypes
 {
@@ -29,13 +21,7 @@ namespace gtypes
 	{
 	public:
 		/// @brief Basic Constructor.
-		inline CatmullRomSpline2() :
-			closed(false),
-			length(0.0),
-			curvature(0.5),
-			samples(16),
-			_prevIndex(-1),
-			_prevLength(0.0)
+		inline CatmullRomSpline2()
 		{
 		}
 		/// @brief Constructor.
@@ -45,13 +31,8 @@ namespace gtypes
 		/// @param[in] samples How many samples to use for calculation.
 		/// @param[in] t1 Custom beginning point.
 		/// @param[in] t2 Custom ending point.
-		inline CatmullRomSpline2(const std::vector<Vector2<float> >& vectors, bool closed, double curvature, int samples, Vector2<float> t1, Vector2<float> t2) :
-			closed(false),
-			length(0.0),
-			curvature(0.5),
-			samples(16),
-			_prevIndex(-1),
-			_prevLength(0.0)
+		inline CatmullRomSpline2(const std::vector<Vector2<float> >& vectors, bool closed, double curvature, int samples,
+			const Vector2<float>& t1, const Vector2<float>& t2)
 		{
 			this->set(vectors, closed, curvature, samples, t1, t2);
 		}
@@ -63,13 +44,8 @@ namespace gtypes
 		/// @param[in] samples How many samples to use for calculation.
 		/// @param[in] t1 Custom beginning point.
 		/// @param[in] t2 Custom ending point.
-		inline CatmullRomSpline2(const Vector2<float> vectors[], int n, bool closed, double curvature, int samples, Vector2<float> t1, Vector2<float> t2) :
-			closed(false),
-			length(0.0),
-			curvature(0.5),
-			samples(16),
-			_prevIndex(-1),
-			_prevLength(0.0)
+		inline CatmullRomSpline2(const Vector2<float> vectors[], int n, bool closed, double curvature, int samples,
+			const Vector2<float>& t1, const Vector2<float>& t2)
 		{
 			this->set(vectors, n, closed, curvature, samples, t1, t2);
 		}
@@ -81,7 +57,8 @@ namespace gtypes
 		/// @param[in] samples How many samples to use for calculation.
 		/// @param[in] t1 Custom beginning point.
 		/// @param[in] t2 Custom ending point.
-		inline void set(const std::vector<Vector2<float> >& vectors, bool closed, double curvature, int samples, Vector2<float> t1, Vector2<float> t2)
+		inline void set(const std::vector<Vector2<float> >& vectors, bool closed, double curvature, int samples,
+			const Vector2<float>& t1, const Vector2<float>& t2)
 		{
 			this->points.clear();
 			this->lengths.clear();
@@ -127,7 +104,8 @@ namespace gtypes
 		/// @param[in] samples How many samples to use for calculation.
 		/// @param[in] t1 Custom beginning point.
 		/// @param[in] t2 Custom ending point.
-		inline void set(const Vector2<float> vectors[], int n, bool closed, double curvature, int samples, Vector2<float> t1, Vector2<float> t2)
+		inline void set(const Vector2<float> vectors[], int n, bool closed, double curvature, int samples,
+			const Vector2<float>& t1, const Vector2<float>& t2)
 		{
 			this->points.clear();
 			this->lengths.clear();
@@ -190,16 +168,16 @@ namespace gtypes
 			int index = 0;
 			double lt = 0.0;
 			this->_prevLength = 0.0;
-			foreach_stdmap (double, int, it, this->_arcLengths)
+			for (auto const& [key, value] : this->_arcLengths)
 			{
-				if (t >= this->_prevLength && t < (it->first))
+				if (t >= this->_prevLength && t < key)
 				{
-					lt = (t - this->_prevLength) * (1.0 / (it->first - this->_prevLength));
-					index = it->second;
+					lt = (t - this->_prevLength) * (1.0 / (key - this->_prevLength));
+					index = value;
 					break;
 				}
-				this->_prevIndex = it->second;
-				this->_prevLength = it->first;
+				this->_prevIndex = value;
+				this->_prevLength = key;
 			}
 			return this->_calcSegmentPosition(lt, index + 1);
 		}
@@ -226,15 +204,15 @@ namespace gtypes
 		inline Vector2<float> calcStaticTangent(double t)
 		{
 			int index = 0;
-			foreach_stdmap (double, int, it, this->_arcLengths)
+			for (auto const& [key, value] : this->_arcLengths)
 			{
-				if ((t >= this->_prevLength) && (t < (it->first)))
+				if (t >= this->_prevLength && t < key)
 				{
-					index = it->second;
+					index = value;
 					break;
 				}
-				this->_prevIndex = it->second;
-				this->_prevLength = it->first;
+				this->_prevIndex = value;
+				this->_prevLength = key;
 			}
 			return (this->points[index + 2] - this->points[index + 1]).normalized();
 		}
@@ -255,13 +233,13 @@ namespace gtypes
 
 	protected:
 		/// @brief Whether the CatmullRomSpline2 is closed.
-		bool closed;
+		bool closed = false;
 		/// @brief The length.
-		double length;
+		double length = 0.0;
 		/// @brief The curvature parameter.
-		double curvature;
+		double curvature = 0.5;
 		/// @brief The number of samples used for calculating the CatmullRomSpline2.
-		int samples;
+		int samples = 16;
 		/// @brief The points defining the CatmullRomSpline2.
 		std::vector<Vector2<float> > points;
 		/// @brief The lengths of all segments.
@@ -273,7 +251,7 @@ namespace gtypes
 		{
 			this->length = 0.0;
 			this->lengths.clear();
-			for (unsigned int i = 0; i < this->points.size() - 3; ++i)
+			for (unsigned int i = 0; i < this->points.size() - 3; i++)
 			{
 				this->lengths.push_back(this->_calcSegmentLength(i + 1));
 				this->length += this->lengths[i];
@@ -290,7 +268,7 @@ namespace gtypes
 		inline double _calcSegmentLength(int index)
 		{
 			double length = 0.0;
-			for (int i = 1; i <= this->samples; ++i)
+			for (int i = 1; i <= this->samples; i++)
 			{
 				length += (this->_calcSegmentPosition(((double)(i - 1)) / this->samples, index) - this->_calcSegmentPosition(((double)i) / this->samples, index)).length();
 			}
@@ -354,7 +332,7 @@ namespace gtypes
 		{
 			this->_arcLengths.clear();
 			double prevLength = 0.0;
-			for (unsigned int i = 0; i < this->lengths.size(); ++i)
+			for (unsigned int i = 0; i < this->lengths.size(); i++)
 			{
 				this->_arcLengths[prevLength + (this->lengths[i] / this->length)] = i;
 				prevLength += this->lengths[i] / this->length;
@@ -364,10 +342,10 @@ namespace gtypes
 	private:
 		/// @brief Previously stored index for length-calculation.
 		/// @note Used internally only.
-		int _prevIndex;
+		int _prevIndex = -1;
 		/// @brief Previously calculated length.
 		/// @note Used internally only.
-		double _prevLength;
+		double _prevLength = 0.0;
 		/// @brief Previously calculated tangent
 		/// @note Used internally only.
 		Vector2<float> _prevTangent;

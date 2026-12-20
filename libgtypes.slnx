@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="DebugDLL" />
+    <BuildType Name="Release" />
+    <BuildType Name="ReleaseDLL" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/tests/">
+    <Project Path="msvc/libgtypes_tests.vcxproj" Id="25ce8abc-d032-44ec-a6fb-89e468994bdd" />
+  </Folder>
+  <Project Path="../hltypes/msvc/libhltypes.vcxproj" Id="e4d373bf-e227-48b9-99e6-84987e8674ec" />
+  <Project Path="msvc/libgtypes.vcxproj" Id="9c043b29-db40-48d5-97d8-1bc44128e3ba" />
+</Solution>

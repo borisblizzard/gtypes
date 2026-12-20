@@ -1,10 +1,18 @@
 #define _HTEST_LIB gtypes
 #define _HTEST_CLASS Vector2
+#include <math.h>
+#include <type_traits>
+
+#include <gtypes/Vector2.h>
 #include <htest/htest.h>
 
-#include "Vector2.h"
-
 #define E_TOLRANCE 0.0001f
+
+// length() of gvec2i and gvec2d converts the sum of squares to float (C4244, docs-llm/vectors.md); optimized builds see the division by
+// 0.0f and the float overflow in length() that cases check on purpose (C4723, C4756)
+#ifdef _MSC_VER
+#pragma warning(disable : 4244 4723 4756)
+#endif
 
 //static float _habs(float value)
 //{
@@ -202,6 +210,87 @@ HTEST_CASE(notEqual)
 	gvec2f v1(4, 6);
 	gvec2f v2(2, 3);
 	HTEST_ASSERT(v1 != v2, "");
+}
+
+HTEST_CASE(angleValues)
+{
+	HTEST_ASSERT(heqf(gvec2f(0.0f, -1.0f).angle(), 90.0f) && heqf(gvec2f(0.0f, 1.0f).angle(), -90.0f) && heqf(gvec2f(1.0f, -1.0f).angle(), 45.0f),
+		"angle() is atan2(-y, x) in degrees: 90 for (0, -1), -90 for (0, 1), 45 for (1, -1)");
+	HTEST_ASSERT(heqf(gvec2f(-1.0f, 0.0f).angle(), -180.0f) && heqf(gvec2i(-1, 0).angle(), 180.0f), "angle() of (-1, 0) is -180 for float (y is negated to -0.0f) and 180 for int");
+	float nullAngle = gvec2f(0.0f, 0.0f).angle();
+	HTEST_ASSERT(nullAngle == 0.0f && signbit(nullAngle), "angle() of the null vector is -0");
+}
+
+HTEST_CASE(rotateAngle)
+{
+	HTEST_ASSERT(heqf(gvec2f(1.0f, 0.0f).rotated(30.0f).angle(), -30.0f), "rotate(a) changes angle() by -a");
+}
+
+HTEST_CASE(crossFormula)
+{
+	HTEST_ASSERT(gvec2f(1.0f, 0.0f).cross(gvec2f(0.0f, 1.0f)) == 1.0f && gvec2f(2.0f, 3.0f).cross(gvec2f(5.0f, 7.0f)) == -1.0f, "cross() is x1 * y2 - y1 * x2: +1 for (1, 0) x (0, 1)");
+}
+
+HTEST_CASE(lengthRange)
+{
+	HTEST_ASSERT(gvec2d(1e-30, 0.0).length() == 0.0f && isinf(gvec2d(1e20, 0.0).length()), "length() of a double vector has float range: 0 for (1e-30, 0), inf for (1e20, 0)");
+}
+
+HTEST_CASE(normalizeTypes)
+{
+	gvec2d null(0.0, 0.0);
+	null.normalize();
+	HTEST_ASSERT(null == gvec2d(0.0, 0.0), "normalize() leaves the null vector as it is");
+	HTEST_ASSERT(gvec2d(1e-30, 0.0).normalized() == gvec2d(1e-30, 0.0) && gvec2d(1e20, 0.0).normalized() == gvec2d(0.0, 0.0),
+		"normalized() of a double vector: unchanged when the float length is 0, null when it is inf");
+	HTEST_ASSERT(gvec2i(3, 4).normalized() == gvec2i(0, 0) && gvec2i(5, 0).normalized() == gvec2i(1, 0), "normalized() of an int vector truncates");
+}
+
+HTEST_CASE(mixedTypes)
+{
+	HTEST_ASSERT(gvec2i(1, 1) + gvec2f(0.6f, 0.6f) == gvec2i(1, 1) && gvec2f(0.6f, 0.6f) + gvec2i(1, 1) == gvec2f(1.6f, 1.6f),
+		"the result of a mixed operation takes the left operand's type and is truncated to it");
+	gvec2i truncated = gvec2f(1.9f, -1.9f);
+	HTEST_ASSERT(truncated == gvec2i(1, -1), "the converting constructor truncates silently");
+}
+
+HTEST_CASE(intScalars)
+{
+	HTEST_ASSERT(gvec2i(7, 7) / 2 == gvec2i(3, 3) && gvec2i(-7, -7) / 2 == gvec2i(-3, -3), "an int vector divided by an int truncates toward zero");
+	HTEST_ASSERT(gvec2i(1, 1) * 0.5f == gvec2i(0, 0), "an int vector multiplied by a float is truncated");
+	HTEST_ASSERT(gvec2i(41, 41) / 41.0f == gvec2i(0, 0) && gvec2i(49, 49) / 49.0 == gvec2i(0, 0), "an int vector divided by a floating-point value is multiplied by the rounded reciprocal and can be off by one");
+}
+
+HTEST_CASE(floatDivisors)
+{
+	gvec2f byZero = gvec2f(1.0f, 1.0f) / 0.0f;
+	HTEST_ASSERT(isinf(byZero.x) && isinf(byZero.y), "(1, 1) / 0.0f is (inf, inf)");
+	gvec2f zeroByZero = gvec2f(0.0f, 0.0f) / 0.0f;
+	HTEST_ASSERT(isnan(zeroByZero.x) && isnan(zeroByZero.y), "(0, 0) / 0.0f is NaN");
+}
+
+HTEST_CASE(rotateInt)
+{
+	HTEST_ASSERT(gvec2i(10, 0).rotated(60.0f) == gvec2i(5, 8) && gvec2i(10, 0).rotated(120.0f) == gvec2i(-4, 8), "rotate() of an int vector truncates: (10, 0) rotated by 60 is (5, 8), by 120 (-4, 8)");
+}
+
+HTEST_CASE(defaultValues)
+{
+	gvec2f v;
+	HTEST_ASSERT(v.x == 0.0f && v.y == 0.0f, "a default-constructed vector is null");
+}
+
+HTEST_CASE(compoundCopy)
+{
+	gvec2f a(1.0f, 1.0f);
+	gvec2f b(1.0f, 2.0f);
+	(a += b) += b;
+	HTEST_ASSERT(a == gvec2f(2.0f, 3.0f), "the compound operators return a copy: (a += b) += b adds b to a once");
+}
+
+HTEST_CASE(typeProperties)
+{
+	HTEST_ASSERT(sizeof(gvec2f) == 8 && std::is_standard_layout<gvec2f>::value && std::is_trivially_copyable<gvec2f>::value, "gvec2f is 8 bytes, standard layout and trivially copyable");
 }
 
 HTEST_SUITE_END

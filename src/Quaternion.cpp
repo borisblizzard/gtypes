@@ -1,16 +1,13 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
 
 #include <math.h>
 
-#include "Matrix4.h"
-#include "Quaternion.h"
-#include "Vector3.h"
+#include "gtypes/Matrix4.h"
+#include "gtypes/Quaternion.h"
+#include "gtypes/Vector3.h"
 
 namespace gtypes
 {

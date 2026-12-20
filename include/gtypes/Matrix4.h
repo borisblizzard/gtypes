@@ -1,14 +1,7 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a 4x4 matrix.
 
 #ifndef GTYPES_MATRIX_4_H
 #define GTYPES_MATRIX_4_H
@@ -16,13 +9,17 @@
 #include <math.h>
 #include <string.h>
 
-#include "gtypesExport.h"
-#include "gtypesUtil.h"
-#include "Matrix3.h"
-#include "Quaternion.h"
-#include "Rectangle.h"
-#include "Vector3.h"
-#include "Vector4.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/gtypesUtil.h"
+#include "gtypes/Matrix3.h"
+#include "gtypes/Quaternion.h"
+#include "gtypes/Rectangle.h"
+#include "gtypes/Vector3.h"
+#include "gtypes/Vector4.h"
+
+#ifdef GTYPES_SSE
+#include <xmmintrin.h> // has to be after gtypesUtil.h, which defines GTYPES_SSE
+#endif
 
 namespace gtypes
 {
@@ -33,12 +30,12 @@ namespace gtypes
 	{
 	public:
 		/// @brief The Matrix data.
-		float data[16];
+		/// @note The identity, which is what the basic constructor makes. Every other constructor sets all values itself.
+		float data[16] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 		/// @brief Basic constructor.
 		inline Matrix4()
 		{
-			this->setIdentity();
 		}
 		/// @brief Constructor.
 		/// @param[in] m0 Matrix value 0.
@@ -57,9 +54,9 @@ namespace gtypes
 		/// @param[in] m13 Matrix value 13.
 		/// @param[in] m14 Matrix value 14.
 		/// @param[in] m15 Matrix value 15.
-		inline Matrix4(float m0, float m1, float m2, float m3, float m4, float m5, float m6, float m7, float m8, float m9, float m10, float m11, float m12, float m13, float m14, float m15)
+		inline Matrix4(float m0, float m1, float m2, float m3, float m4, float m5, float m6, float m7, float m8, float m9, float m10, float m11, float m12, float m13, float m14, float m15) :
+			data{ m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15 }
 		{
-			this->set(m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15);
 		}
 		/// @brief Constructor.
 		/// @param[in] m Array of values.
@@ -70,7 +67,7 @@ namespace gtypes
 		}
 		/// @brief Constructor.
 		/// @param[in] mat3 The Matrix3 to construct this Matrix4 from.
-		inline Matrix4(const Matrix3& mat3)
+		inline explicit Matrix4(const Matrix3& mat3)
 		{
 			this->set(mat3);
 		}
@@ -150,10 +147,13 @@ namespace gtypes
 		inline void set(const Matrix3& mat3)
 		{
 			this->setIdentity();
-			static int rowSize = sizeof(float) * 3;
+			const int rowSize = sizeof(float) * 2;
 			memcpy(this->data, mat3.data, rowSize);
 			memcpy(&this->data[4], &mat3.data[3], rowSize);
-			memcpy(&this->data[8], &mat3.data[6], rowSize);
+			memcpy(&this->data[12], &mat3.data[6], rowSize);
+			this->data[3] = mat3.data[2];
+			this->data[7] = mat3.data[5];
+			this->data[15] = mat3.data[8];
 		}
 
 		/// @brief Sets all values of the Matrix4 to zero.
@@ -612,22 +612,43 @@ namespace gtypes
 		/// @return The resulting Matrix4.
 		inline Matrix4 operator*(const Matrix4& other) const
 		{
-			return Matrix4(this->data[0] * other[0] + this->data[4] * other[1] + this->data[8] * other[2] + this->data[12] * other[3],
-				this->data[1] * other[0] + this->data[5] * other[1] + this->data[9] * other[2] + this->data[13] * other[3],
-				this->data[2] * other[0] + this->data[6] * other[1] + this->data[10] * other[2] + this->data[14] * other[3],
-				this->data[3] * other[0] + this->data[7] * other[1] + this->data[11] * other[2] + this->data[15] * other[3],
-				this->data[0] * other[4] + this->data[4] * other[5] + this->data[8] * other[6] + this->data[12] * other[7],
-				this->data[1] * other[4] + this->data[5] * other[5] + this->data[9] * other[6] + this->data[13] * other[7],
-				this->data[2] * other[4] + this->data[6] * other[5] + this->data[10] * other[6] + this->data[14] * other[7],
-				this->data[3] * other[4] + this->data[7] * other[5] + this->data[11] * other[6] + this->data[15] * other[7],
-				this->data[0] * other[8] + this->data[4] * other[9] + this->data[8] * other[10] + this->data[12] * other[11],
-				this->data[1] * other[8] + this->data[5] * other[9] + this->data[9] * other[10] + this->data[13] * other[11],
-				this->data[2] * other[8] + this->data[6] * other[9] + this->data[10] * other[10] + this->data[14] * other[11],
-				this->data[3] * other[8] + this->data[7] * other[9] + this->data[11] * other[10] + this->data[15] * other[11],
-				this->data[0] * other[12] + this->data[4] * other[13] + this->data[8] * other[14] + this->data[12] * other[15],
-				this->data[1] * other[12] + this->data[5] * other[13] + this->data[9] * other[14] + this->data[13] * other[15],
-				this->data[2] * other[12] + this->data[6] * other[13] + this->data[10] * other[14] + this->data[14] * other[15],
-				this->data[3] * other[12] + this->data[7] * other[13] + this->data[11] * other[14] + this->data[15] * other[15]);
+#ifdef GTYPES_SSE
+			// column i of the result is column 0 of this Matrix4 times other[i * 4], plus column 1 times other[i * 4 + 1], plus column 2 times
+			// other[i * 4 + 2], plus column 3 times other[i * 4 + 3]: each value is computed like in the scalar code below
+			Matrix4 result;
+			__m128 column0 = _mm_loadu_ps(&this->data[0]);
+			__m128 column1 = _mm_loadu_ps(&this->data[4]);
+			__m128 column2 = _mm_loadu_ps(&this->data[8]);
+			__m128 column3 = _mm_loadu_ps(&this->data[12]);
+			__m128 values;
+			for (int i = 0; i < 16; i += 4)
+			{
+				values = _mm_loadu_ps(&other.data[i]);
+				_mm_storeu_ps(&result.data[i], _mm_add_ps(_mm_add_ps(_mm_add_ps(
+					_mm_mul_ps(column0, _mm_shuffle_ps(values, values, _MM_SHUFFLE(0, 0, 0, 0))),
+					_mm_mul_ps(column1, _mm_shuffle_ps(values, values, _MM_SHUFFLE(1, 1, 1, 1)))),
+					_mm_mul_ps(column2, _mm_shuffle_ps(values, values, _MM_SHUFFLE(2, 2, 2, 2)))),
+					_mm_mul_ps(column3, _mm_shuffle_ps(values, values, _MM_SHUFFLE(3, 3, 3, 3)))));
+			}
+			return result;
+#else
+			return Matrix4(this->data[0] * other.data[0] + this->data[4] * other.data[1] + this->data[8] * other.data[2] + this->data[12] * other.data[3],
+				this->data[1] * other.data[0] + this->data[5] * other.data[1] + this->data[9] * other.data[2] + this->data[13] * other.data[3],
+				this->data[2] * other.data[0] + this->data[6] * other.data[1] + this->data[10] * other.data[2] + this->data[14] * other.data[3],
+				this->data[3] * other.data[0] + this->data[7] * other.data[1] + this->data[11] * other.data[2] + this->data[15] * other.data[3],
+				this->data[0] * other.data[4] + this->data[4] * other.data[5] + this->data[8] * other.data[6] + this->data[12] * other.data[7],
+				this->data[1] * other.data[4] + this->data[5] * other.data[5] + this->data[9] * other.data[6] + this->data[13] * other.data[7],
+				this->data[2] * other.data[4] + this->data[6] * other.data[5] + this->data[10] * other.data[6] + this->data[14] * other.data[7],
+				this->data[3] * other.data[4] + this->data[7] * other.data[5] + this->data[11] * other.data[6] + this->data[15] * other.data[7],
+				this->data[0] * other.data[8] + this->data[4] * other.data[9] + this->data[8] * other.data[10] + this->data[12] * other.data[11],
+				this->data[1] * other.data[8] + this->data[5] * other.data[9] + this->data[9] * other.data[10] + this->data[13] * other.data[11],
+				this->data[2] * other.data[8] + this->data[6] * other.data[9] + this->data[10] * other.data[10] + this->data[14] * other.data[11],
+				this->data[3] * other.data[8] + this->data[7] * other.data[9] + this->data[11] * other.data[10] + this->data[15] * other.data[11],
+				this->data[0] * other.data[12] + this->data[4] * other.data[13] + this->data[8] * other.data[14] + this->data[12] * other.data[15],
+				this->data[1] * other.data[12] + this->data[5] * other.data[13] + this->data[9] * other.data[14] + this->data[13] * other.data[15],
+				this->data[2] * other.data[12] + this->data[6] * other.data[13] + this->data[10] * other.data[14] + this->data[14] * other.data[15],
+				this->data[3] * other.data[12] + this->data[7] * other.data[13] + this->data[11] * other.data[14] + this->data[15] * other.data[15]);
+#endif
 		}
 		/// @brief Multiplies each value of a Matrix4 with a factor.
 		/// @param[in] factor The multiplication factor.
@@ -639,6 +660,14 @@ namespace gtypes
 				this->data[8] * factor, this->data[9] * factor, this->data[10] * factor, this->data[11] * factor,
 				this->data[12] * factor, this->data[13] * factor, this->data[14] * factor, this->data[15] * factor);
 		}
+		/// @brief Multiplies a Matrix4 with a Vector2.
+		/// @param[in] vector The Vector2.
+		/// @return The resulting Vector2.
+		inline Vector2<float> operator*(const Vector2<float>& vector) const
+		{
+			return Vector2<float>(this->data[0] * vector.x + this->data[4] * vector.y + this->data[12],
+				this->data[1] * vector.x + this->data[5] * vector.y + this->data[9] + this->data[13]);
+		}
 		/// @brief Multiplies a Matrix4 with a Vector3.
 		/// @param[in] vector The Vector3.
 		/// @return The resulting Vector3.
@@ -648,9 +677,9 @@ namespace gtypes
 				this->data[1] * vector.x + this->data[5] * vector.y + this->data[9] * vector.z + this->data[13],
 				this->data[2] * vector.x + this->data[6] * vector.y + this->data[10] * vector.z + this->data[14]);
 		}
-		/// @brief Multiplies a Matrix4 with a Quaternion.
-		/// @param[in] quaternion The Quaternion.
-		/// @return The resulting Quaternion.
+		/// @brief Multiplies a Matrix4 with a Vector4.
+		/// @param[in] vector The Vector4.
+		/// @return The resulting Vector4.
 		inline Vector4<float> operator*(const Vector4<float>& vector) const
 		{
 			return Vector4<float>(this->data[0] * vector.x + this->data[4] * vector.y + this->data[8] * vector.z + this->data[12] * vector.w,
@@ -673,20 +702,20 @@ namespace gtypes
 		/// @return The resulting Matrix4.
 		inline Matrix4 operator+(const Matrix4& other) const
 		{
-			return Matrix4(this->data[0] + other[0], this->data[1] + other[1], this->data[2] + other[2], this->data[3] + other[3],
-				this->data[4] + other[4], this->data[5] + other[5], this->data[6] + other[6], this->data[7] + other[7],
-				this->data[8] + other[8], this->data[9] + other[9], this->data[10] + other[10], this->data[11] + other[11],
-				this->data[12] + other[12], this->data[13] + other[13], this->data[14] + other[14], this->data[15] + other[15]);
+			return Matrix4(this->data[0] + other.data[0], this->data[1] + other.data[1], this->data[2] + other.data[2], this->data[3] + other.data[3],
+				this->data[4] + other.data[4], this->data[5] + other.data[5], this->data[6] + other.data[6], this->data[7] + other.data[7],
+				this->data[8] + other.data[8], this->data[9] + other.data[9], this->data[10] + other.data[10], this->data[11] + other.data[11],
+				this->data[12] + other.data[12], this->data[13] + other.data[13], this->data[14] + other.data[14], this->data[15] + other.data[15]);
 		}
 		/// @brief Subtracts two Matrix4s.
 		/// @param[in] other The other Matrix4.
 		/// @return The resulting Matrix4.
 		inline Matrix4 operator-(const Matrix4& other) const
 		{
-			return Matrix4(this->data[0] - other[0], this->data[1] - other[1], this->data[2] - other[2], this->data[3] - other[3],
-				this->data[4] - other[4], this->data[5] - other[5], this->data[6] - other[6], this->data[7] - other[7],
-				this->data[8] - other[8], this->data[9] - other[9], this->data[10] - other[10], this->data[11] - other[11],
-				this->data[12] - other[12], this->data[13] - other[13], this->data[14] - other[14], this->data[15] - other[15]);
+			return Matrix4(this->data[0] - other.data[0], this->data[1] - other.data[1], this->data[2] - other.data[2], this->data[3] - other.data[3],
+				this->data[4] - other.data[4], this->data[5] - other.data[5], this->data[6] - other.data[6], this->data[7] - other.data[7],
+				this->data[8] - other.data[8], this->data[9] - other.data[9], this->data[10] - other.data[10], this->data[11] - other.data[11],
+				this->data[12] - other.data[12], this->data[13] - other.data[13], this->data[14] - other.data[14], this->data[15] - other.data[15]);
 		}
 
 		/// @brief Sets this Matrix4 to another one.
@@ -724,7 +753,7 @@ namespace gtypes
 		/// @brief Multiplies each value of this Matrix4 with a factor.
 		/// @param[in] factor The multiplication factor.
 		/// @return This modified Matrix4.
-		Matrix4 operator*=(float factor)
+		inline Matrix4 operator*=(float factor)
 		{
 			*this = *this * factor;
 			return (*this);
@@ -733,14 +762,14 @@ namespace gtypes
 		/// @brief Compares Matrix4 to another one.
 		/// @param[in] other The other Matrix4.
 		/// @return True if all values are equal.
-		inline bool operator==(const Matrix4& other)
+		inline bool operator==(const Matrix4& other) const
 		{
 			return (memcmp(this->data, other.data, 16 * sizeof(float)) == 0);
 		}
 		/// @brief Compares Matrix4 to another one.
 		/// @param[in] other The other Matrix4.
 		/// @return True if all values are equal.
-		inline bool operator!=(const Matrix4& other)
+		inline bool operator!=(const Matrix4& other) const
 		{
 			return (!(*this == other));
 		}

@@ -1,14 +1,7 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Provides utility functions and macros.
 
 #ifndef GTYPES_UTIL_H
 #define GTYPES_UTIL_H
@@ -33,11 +26,13 @@
 /// @brief gtypes e-tolerance.
 #define G_E_TOLERANCE 0.000001
 
-/// @brief Provides a simpler syntax to iterate through an std::list.
-#define foreach_stdlist(type, name, container) for (typename std::list<type>::iterator name = (container).begin(); name != (container).end(); ++name)
-/// @brief Provides a simpler syntax to iterate through an std::vector.
-#define foreach_stdvector(type, name, container) for (typename std::vector<type>::iterator name = (container).begin(); name != (container).end(); ++name)
-/// @brief Provides a simpler syntax to iterate through an std::map.
-#define foreach_stdmap(type_key, type_value, name, container) for (typename std::map<type_key, type_value>::iterator name = container.begin(); name != container.end(); ++name)
+/// @brief Defined when the product of two Matrix4s is computed with SSE: in MSVC builds for x64, and for x86 with SSE (the default), whose
+/// scalar float math uses SSE as well. The SSE code does the same operations in the same order as the scalar code, so the results are the
+/// same; MSVC does not vectorize the scalar code itself.
+/// @note Clang gets the scalar code on every target: it vectorizes it itself, and on arm64 it fuses the multiplications and additions of
+/// each expression, which hand-written NEON code would have to repeat exactly. Defining GTYPES_NO_SSE switches the SSE code off.
+#if !defined(GTYPES_NO_SSE) && defined(_MSC_VER) && !defined(__clang__) && ((defined(_M_X64) && !defined(_M_ARM64EC)) || (defined(_M_IX86_FP) && _M_IX86_FP >= 1))
+#define GTYPES_SSE
+#endif
 
 #endif

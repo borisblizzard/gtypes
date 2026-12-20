@@ -1,22 +1,15 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a quaternion.
 
 #ifndef GTYPES_QUATERNION_H
 #define GTYPES_QUATERNION_H
 
-#include "gtypesExport.h"
-#include "gtypesUtil.h"
-#include "Matrix3.h"
-#include "Vector3.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/gtypesUtil.h"
+#include "gtypes/Matrix3.h"
+#include "gtypes/Vector3.h"
 
 namespace gtypes
 {
@@ -27,20 +20,16 @@ namespace gtypes
 	{
 	public:
 		/// @brief X value.
-		float x;
+		float x = 1.0f;
 		/// @brief Y value.
-		float y;
+		float y = 1.0f;
 		/// @brief Z value.
-		float z;
+		float z = 1.0f;
 		/// @brief W value.
-		float w;
+		float w = 1.0f;
 		
 		/// @brief Basic constructor.
-		inline Quaternion() :
-			x(1.0f),
-			y(1.0f),
-			z(1.0f),
-			w(1.0f)
+		inline Quaternion()
 		{
 		}
 		/// @brief Constructor.

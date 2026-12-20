@@ -1,22 +1,15 @@
 /// @file
-/// @version 3.0
 /// 
-/// @section LICENSE
-/// 
-/// This program is free software; you can redistribute it and/or modify it under
+/// @copyright This program is free software; you can redistribute it and/or modify it under
 /// the terms of the BSD license: http://opensource.org/licenses/BSD-3-Clause
-/// 
-/// @section DESCRIPTION
-/// 
-/// Represents a 3D vector.
 
 #ifndef GTYPES_VECTOR_3_H
 #define GTYPES_VECTOR_3_H
 
 #include <math.h>
 
-#include "gtypesExport.h"
-#include "Vector2.h"
+#include "gtypes/gtypesExport.h"
+#include "gtypes/Vector2.h"
 
 namespace gtypes
 {
@@ -26,25 +19,20 @@ namespace gtypes
 	{
 	public:
 		/// @brief X coordinate.
-		T x;
+		T x = 0;
 		/// @brief Y coordinate.
-		T y;
+		T y = 0;
 		/// @brief Z coordinate.
-		T z;
+		T z = 0;
 	
 		/// @brief Basic constructor.
-		inline Vector3() :
-			x(0),
-			y(0),
-			z(0)
+		inline Vector3()
 		{
 		}
 		/// @brief Advanced copy constructor.
 		template <typename S>
 		inline Vector3(const Vector3<S>& other) :
-			x((T)other.x),
-			y((T)other.y),
-			z((T)other.z)
+			Vector3((T)other.x, (T)other.y, (T)other.z)
 		{
 		}
 		/// @brief Constructor.
@@ -60,11 +48,17 @@ namespace gtypes
 		/// @brief Constructor.
 		/// @param[in] v Vector2.
 		/// @param[in] z Z coordinate.
-		inline Vector3(const Vector2<T>& v, T z) :
-			x(v.x),
-			y(v.y),
-			z(z)
+		inline Vector3(const Vector2<T>& v, T z = 0) :
+			Vector3(v.x, v.y, z)
 		{
+		}
+		/// @brief Sets the values of the Vector3.
+		/// @param[in] x X coordinate.
+		/// @param[in] y Y coordinate.
+		inline void set(T x, T y)
+		{
+			this->x = x;
+			this->y = y;
 		}
 		/// @brief Sets the values of the Vector3.
 		/// @param[in] x X coordinate.
@@ -75,6 +69,13 @@ namespace gtypes
 			this->x = x;
 			this->y = y;
 			this->z = z;
+		}
+		/// @brief Sets x and y from a Vector2; z keeps its value.
+		/// @param[in] v Vector2.
+		inline void set(const Vector2<T>& v)
+		{
+			this->x = v.x;
+			this->y = v.y;
 		}
 		/// @brief Sets the values of the Vector3.
 		/// @param[in] v Vector2.
